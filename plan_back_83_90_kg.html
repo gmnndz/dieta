@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Plan Back · 83 → 90 kg</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #f8faf9;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER GLOBAL CON SELECTOR DE 3 MODOS SIEMPRE VISIBLE                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-2xl mx-auto px-4 pt-2.5 pb-2 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div id="header-logo" class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center shadow-sm text-lg transition-colors">
+            🏉
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight tracking-tight">Plan Back · 83 → 90 kg</h1>
+            <p class="text-[11px] text-slate-500 font-medium">12 meses limpio · Antirreflujo · 3 suplementos</p>
+          </div>
+        </div>
+
+        <!-- Navegación Desktop -->
+        <nav class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button onclick="switchTab('plan')" data-tab-btn="plan" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Hoy / Plan</button>
+          <button onclick="switchTab('shopping')" data-tab-btn="shopping" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Compra</button>
+          <button onclick="switchTab('progress')" data-tab-btn="progress" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Progreso</button>
+          <button onclick="switchTab('guide')" data-tab-btn="guide" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Guía</button>
+        </nav>
+      </div>
+
+      <!-- Selector Global de 3 Modos -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Modo del plan">
+        <button onclick="setGlobalMode('normal')" data-mode-btn="normal"
+          class="py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center leading-tight">
+          🟢 Plan Normal
+        </button>
+        <button onclick="setGlobalMode('deload')" data-mode-btn="deload"
+          class="py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center leading-tight">
+          🔵 Descarga
+        </button>
+        <button onclick="setGlobalMode('vacation')" data-mode-btn="vacation"
+          class="py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center leading-tight">
+          🟠 Vacaciones
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-2xl mx-auto px-4 pt-4 pb-safe">
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 1: HOY / PLAN                                               -->
+    <!-- =================================================================== -->
+    <section id="tab-plan" class="space-y-4">
+
+      <!-- VISTA A: PLAN NORMAL / SEMANA DESCARGA -->
+      <div id="plan-regular-view" class="space-y-4">
+        <!-- Selector horizontal de 7 días -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1" id="day-selector"></div>
+
+        <!-- Banner Semana de Descarga -->
+        <div id="deload-banner" class="hidden bg-slate-100 border border-slate-300 rounded-2xl p-3.5 flex items-start gap-3">
+          <span class="text-slate-700 text-lg leading-none mt-0.5">⚡</span>
+          <div class="text-xs text-slate-800">
+            <p class="font-bold text-slate-900">Semana de Descarga activa (-40% volumen gym · -200 kcal)</p>
+            <p class="mt-0.5 leading-relaxed">Se restan automáticamente <strong>50 g de carbohidratos</strong> en Lun, Mié, Vie y Dom. Martes (campo), Jueves (doble) y Sábado (partido) se mantienen intactos.</p>
+          </div>
+        </div>
+
+        <!-- Resumen visual de calorías y macros -->
+        <div id="day-summary-card" class="rounded-2xl p-4 shadow-md text-white transition-all"></div>
+
+        <!-- Calculador Día de Partido (Sábado) -->
+        <div id="match-time-card" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-amber-950 flex items-center gap-1.5">⏱️ Calculador Día de Partido</h3>
+              <p class="text-xs text-amber-800">Hora del pitido inicial (T)</p>
+            </div>
+            <input type="time" id="match-time-input" onchange="setMatchTime(this.value)"
+              class="bg-white border border-amber-300 text-amber-950 text-sm font-bold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setMatchTime('11:00')" data-match-preset="11:00" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">11:00</button>
+            <button onclick="setMatchTime('12:00')" data-match-preset="12:00" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">12:00</button>
+            <button onclick="setMatchTime('16:00')" data-match-preset="16:00" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">16:00</button>
+            <button onclick="setMatchTime('17:00')" data-match-preset="17:00" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">17:00</button>
+          </div>
+        </div>
+
+        <!-- Cabecera Checklist -->
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Checklist del día</h2>
+          <button onclick="resetDayChecks()" class="text-xs font-semibold text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition-colors">
+            Reiniciar marcas
+          </button>
+        </div>
+
+        <!-- Tarjetas de Comidas -->
+        <div id="meals-container" class="space-y-3"></div>
+      </div>
+
+      <!-- VISTA B: MODO VACACIONES / MANTENIMIENTO (7-14 DÍAS) -->
+      <div id="plan-vacation-view" class="hidden space-y-4">
+
+        <!-- Banner distintivo Ámbar/Teal -->
+        <div class="bg-gradient-to-br from-amber-600 via-amber-500 to-teal-600 text-white rounded-2xl p-4 shadow-md space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block bg-white/20 px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider">Pausa 7–14 días</span>
+              <h2 class="text-lg font-extrabold mt-1 leading-tight">Modo Mantenimiento · Sin báscula</h2>
+              <p class="text-xs text-amber-50 mt-0.5">Cero pérdida muscular · Proteína alta · Digestiones limpias</p>
+            </div>
+            <span class="text-2xl">🌴</span>
+          </div>
+
+          <!-- Sub-selector de actividad vacacional -->
+          <div class="grid grid-cols-2 gap-1.5 bg-black/15 p-1 rounded-xl">
+            <button onclick="setVacationActivity('rest')" id="vac-btn-rest" class="py-2 px-2 rounded-lg text-xs font-bold transition-all text-center">
+              🛋️ Descanso total
+            </button>
+            <button onclick="setVacationActivity('active')" id="vac-btn-active" class="py-2 px-2 rounded-lg text-xs font-bold transition-all text-center">
+              🥾 Vacaciones activas
+            </button>
+          </div>
+
+          <!-- Macros de referencia -->
+          <div id="vacation-macros-box" class="grid grid-cols-4 gap-1.5 pt-1"></div>
+        </div>
+
+        <!-- Cabecera Menú Sin Báscula -->
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Menú visual "Sin Báscula" (medidas de mano)</h2>
+          <button onclick="resetVacationChecks()" class="text-xs font-semibold text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg transition-colors">
+            Reiniciar día
+          </button>
+        </div>
+
+        <!-- Tarjetas checkables Sin Báscula -->
+        <div id="vacation-meals-container" class="space-y-3"></div>
+
+        <!-- Bloque Interactivo: 4 Reglas Prácticas para Festivos y Comidas Fuera -->
+        <div class="bg-white rounded-2xl border border-amber-200/80 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">🛡️ 4 Reglas Prácticas para Festivos y Comidas Fuera</h3>
+            <span class="text-[11px] font-semibold bg-amber-50 text-amber-900 px-2 py-0.5 rounded-lg">Toca para abrir</span>
+          </div>
+          <div id="vacation-rules-container" class="space-y-2"></div>
+        </div>
+
+        <!-- Recordatorio Suplementos + Protocolo de Vuelta -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-teal-50/80 border border-teal-200 rounded-2xl p-4 space-y-1.5 text-xs">
+            <h3 class="text-sm font-bold text-teal-950">💊 Suplementos en Vacaciones</h3>
+            <ul class="space-y-1 text-teal-900 list-disc list-inside leading-relaxed">
+              <li><strong>Creatina (5 g/día):</strong> Mantener fija todos los días para no perder saturación.</li>
+              <li><strong>Proteína Whey:</strong> Tu seguro de vida si comes fuera o el desayuno es flojo.</li>
+              <li><strong>Omega-3 (2–3 g):</strong> En la comida principal para compensar comidas más pesadas.</li>
+            </ul>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-1.5 text-xs">
+            <h3 class="text-sm font-bold text-amber-950">🔄 Protocolo de Vuelta</h3>
+            <p class="text-amber-900 leading-relaxed">
+              Al volver a tu rutina, <strong>ignora la báscula los primeros 4 días</strong> (la retención por sodio o menor glucógeno mueve el peso ±1,5 kg). Retoma directamente el <strong>Plan Normal</strong> sin hacer recortes ni compensaciones.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 2: COMPRA                                                   -->
+    <!-- =================================================================== -->
+    <section id="tab-shopping" class="hidden space-y-4">
+
+      <!-- Selector rápido de lista (sincronizado con modo activo) -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Lista de la Compra</h2>
+            <p id="shopping-mode-subtitle" class="text-xs text-slate-500 font-medium">Sincronizada con Plan Normal</p>
+          </div>
+          <span id="shopping-counter-badge" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-900">0/0</span>
+        </div>
+
+        <!-- Selector rápido de las 3 listas -->
+        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+          <button onclick="setShoppingViewMode('normal')" data-shop-mode="normal" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all">Normal</button>
+          <button onclick="setShoppingViewMode('deload')" data-shop-mode="deload" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all">Descarga</button>
+          <button onclick="setShoppingViewMode('vacation')" data-shop-mode="vacation" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all">Vacaciones</button>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div id="shopping-progress-bar" class="bg-emerald-700 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="copyShoppingList(false)"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200/70 transition-colors">
+              📋 WhatsApp (Pendientes)
+            </button>
+            <button onclick="copyShoppingList(true)"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+              Copiar todo
+            </button>
+          </div>
+          <button id="reset-shopping-btn" onclick="handleResetShopping()"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+            Desmarcar todo
+          </button>
+        </div>
+      </div>
+
+      <!-- Añadir artículo propio -->
+      <form onsubmit="addCustomItem(event)" class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex gap-2">
+        <input type="text" id="custom-item-input" placeholder="Añadir artículo propio a esta lista..." required
+          class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700/30 focus:border-emerald-700" />
+        <button type="submit"
+          class="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm px-4 py-2 rounded-xl transition-colors shrink-0">
+          + Añadir
+        </button>
+      </form>
+
+      <!-- Pasillos de supermercado -->
+      <div id="shopping-categories" class="space-y-3"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 3: PROGRESO                                                 -->
+    <!-- =================================================================== -->
+    <section id="tab-progress" class="hidden space-y-4">
+
+      <!-- Tarjeta Meta 12 Meses -->
+      <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-green-800 text-white rounded-2xl p-4 shadow-md space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs text-emerald-100 font-medium uppercase tracking-wider">Meta 12 Meses · +0,15 kg/sem</p>
+            <h2 class="text-2xl font-extrabold mt-0.5"><span id="current-weight-display">83,0</span> kg <span class="text-emerald-200 font-normal text-sm">/ 90,0 kg</span></h2>
+          </div>
+          <div class="text-right">
+            <span id="weight-delta-badge" class="inline-block bg-white/15 px-2.5 py-1 rounded-xl text-xs font-bold">+0,0 kg</span>
+            <p class="text-[11px] text-emerald-100 mt-1">Subida limpia de Back</p>
+          </div>
+        </div>
+        <div>
+          <div class="w-full bg-black/20 rounded-full h-3 overflow-hidden">
+            <div id="weight-progress-bar" class="bg-amber-400 h-3 rounded-full transition-all duration-500" style="width: 3%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-emerald-100/90 mt-1 font-medium">
+            <span>Inicio: 83,0 kg</span>
+            <span>+7,0 kg en 12 meses</span>
+            <span>Meta: 90,0 kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motor Automático de Alertas -->
+      <div id="smart-alert-box" class="rounded-2xl p-4 border text-xs leading-relaxed"></div>
+
+      <!-- Gráfico SVG Responsivo -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">📈 Evolución Real vs Línea Objetivo</h3>
+          <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-amber-500 inline-block"></span>Objetivo</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700 inline-block"></span>Real</span>
+          </div>
+        </div>
+        <div id="weight-chart-container" class="w-full overflow-hidden"></div>
+      </div>
+
+      <!-- Formulario de Registro -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">📝 Nuevo Registro</h3>
+          <p class="text-xs text-slate-500">Peso en ayunas, cintura al ombligo y chispa en campo</p>
+        </div>
+        <form onsubmit="addProgressEntry(event)" class="space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fecha</label>
+              <input type="date" id="prog-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Peso ayunas (kg)</label>
+              <input type="number" step="0.1" min="65" max="115" id="prog-weight" placeholder="83.4" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cintura (cm)</label>
+              <input type="number" step="0.5" min="65" max="125" id="prog-waist" placeholder="86.0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Chispa (1–5)</label>
+              <select id="prog-spark" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium focus:outline-none focus:border-emerald-700">
+                <option value="5">5 · Eléctrico ⚡</option>
+                <option value="4" selected>4 · Rápido</option>
+                <option value="3">3 · Normal</option>
+                <option value="2">2 · Algo pesado</option>
+                <option value="1">1 · Sin chispa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="prog-post-vac" class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+              <span class="text-xs font-semibold text-slate-700">🌴 Vuelta de vacaciones / festivos</span>
+            </label>
+            <button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition-colors">
+              Guardar registro
+            </button>
+          </div>
+        </form>
+
+        <!-- Historial -->
+        <div id="progress-history" class="space-y-2 pt-2 border-t border-slate-100"></div>
+      </div>
+
+      <!-- Hoja de Ruta en 4 Fases -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">🗺️ Hoja de Ruta (4 Fases · 12 Meses)</h3>
+        <div class="space-y-2 text-xs">
+          <div class="flex gap-3 items-start p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold shrink-0">Mes 1–2</span>
+            <div>
+              <p class="font-bold text-slate-800">Adaptación (83,0 → 84,3 kg)</p>
+              <p class="text-slate-600 mt-0.5">Automatizar horarios, creatina diaria y digestiones sin reflujo.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 items-start p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold shrink-0">Mes 3–6</span>
+            <div>
+              <p class="font-bold text-slate-800">Construcción limpia (84,3 → 86,8 kg)</p>
+              <p class="text-slate-600 mt-0.5">Subida constante (~0,15 kg/sem). Prioridad a fuerza de pierna y velocidad.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 items-start p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80">
+            <span class="px-2 py-1 rounded-lg bg-amber-200 text-amber-950 font-bold shrink-0">Mes 7</span>
+            <div>
+              <p class="font-bold text-amber-950">Revisión de cintura</p>
+              <p class="text-amber-900/90 mt-0.5">Si la cintura subió >2,5–3 cm, haz 4 semanas a mantenimiento para afinar antes del último tramo.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 items-start p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="px-2 py-1 rounded-lg bg-emerald-800 text-white font-bold shrink-0">Mes 8–12</span>
+            <div>
+              <p class="font-bold text-slate-800">Consolidación (86,8 → 90,0 kg)</p>
+              <p class="text-slate-600 mt-0.5">Segundo empuje limpio y estabilización del peso con chispa de tres cuartos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 4: GUÍA                                                     -->
+    <!-- =================================================================== -->
+    <section id="tab-guide" class="hidden space-y-4">
+
+      <!-- Semáforo Antirreflujo y Antiinflamatorio -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold text-slate-900">🚦 Semáforo Antirreflujo y Antiinflamatorio</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
+            <p class="font-bold text-emerald-950 mb-1.5">✅ Priorizar (digestión suave)</p>
+            <ul class="space-y-1 text-emerald-900 list-disc list-inside">
+              <li>Arroz blanco, crema de arroz, puré de patata/boniato</li>
+              <li>Pollo, pavo, pescado blanco, huevos/claras</li>
+              <li>Salmón/caballa 2–3 veces/sem <strong>solo al mediodía</strong></li>
+              <li>Calabacín, calabaza, zanahoria, judías verdes</li>
+              <li>Plátano maduro, dátiles, pera, papaya, arándanos</li>
+              <li>AOVE en crudo, nueces, jengibre fresco</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200/70">
+            <p class="font-bold text-rose-950 mb-1.5">⛔ Limitar (especialmente desde las 17:00)</p>
+            <ul class="space-y-1 text-rose-900 list-disc list-inside">
+              <li>Pescado azul o carnes grasas en la cena</li>
+              <li>Tomate frito, cebolla y ajo crudos, cítricos</li>
+              <li>Picante, menta, chocolate negro, café por la tarde</li>
+              <li>Frituras, quesos curados, bebidas con gas</li>
+              <li>Tumbarte antes de 90 min tras cenar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Protocolo de los 3 Únicos Suplementos -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">💊 Protocolo de los 3 Únicos Suplementos</h3>
+          <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-lg">Sin extras</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="font-bold text-slate-900">1. Proteína Aislada de Suero (Whey Isolate)</p>
+            <p class="text-slate-600 mt-0.5">15 g pre/intra gym (07:00) y 35 g en desayuno dulce o post-partido. Mínima lactosa y grasa para cero hinchazón.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="font-bold text-slate-900">2. Creatina Monohidrato (5 g/día)</p>
+            <p class="text-slate-600 mt-0.5">Todos los días del año (incluidos descanso, descarga y vacaciones), con el desayuno o la comida.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="font-bold text-slate-900">3. Omega-3 (2–3 g EPA+DHA/día)</p>
+            <p class="text-slate-600 mt-0.5"><strong>Siempre en la comida del mediodía (13:30)</strong>, nunca por la noche para evitar reflujo.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Batch Cooking 45 min -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">🍳 Batch Cooking de 45 min (Domingo y Miércoles)</h3>
+        <div class="space-y-2 text-xs text-slate-700">
+          <div class="flex gap-2.5 items-start">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-900 font-bold flex items-center justify-center shrink-0">1</span>
+            <p><strong>Arroz (15 min):</strong> Cuece 750 g de arroz basmati/jazmín y guárdalo en táper. Enfriado y recalentado sienta aún mejor al intestino.</p>
+          </div>
+          <div class="flex gap-2.5 items-start">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-900 font-bold flex items-center justify-center shrink-0">2</span>
+            <p><strong>Patatas (20 min):</strong> Cuece 1,5 kg de patatas peladas (mitad para puré casero de las cenas con un hilo de AOVE, mitad para comidas).</p>
+          </div>
+          <div class="flex gap-2.5 items-start">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-900 font-bold flex items-center justify-center shrink-0">3</span>
+            <p><strong>Verdura suave (10 min):</strong> Saltea calabacín/judías verdes o haz crema de calabaza y zanahoria (sin nata ni cebolla cruda).</p>
+          </div>
+          <div class="flex gap-2.5 items-start">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-900 font-bold flex items-center justify-center shrink-0">4</span>
+            <p><strong>Proteínas al momento (8 min):</strong> Plancha o airfryer mientras el táper de arroz/patata se calienta 2 min en microondas.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guía Rápida Pausas 7-14 días -->
+      <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2 text-xs">
+        <h3 class="text-sm font-bold text-amber-950">🌴 Referencia Rápida: Pausas de 7–14 días (Vacaciones / Festivos)</h3>
+        <ul class="space-y-1.5 text-amber-900 list-disc list-inside leading-relaxed">
+          <li><strong>Pasa a mantenimiento (2.600–2.850 kcal):</strong> Sin estímulo de gym/rugby, el superávit se almacena como grasa. En 14 días no pierdes músculo si mantienes ~170 g de proteína.</li>
+          <li><strong>Usa medidas de mano:</strong> 2 palmas de proteína por comida principal, 1 puño de carbohidrato suave y cena ligera antirreflujo.</li>
+          <li><strong>Isotónico casero si haces deporte en viaje:</strong> 750 ml agua + 30 g miel suave (o zumo de manzana diluido) + pizca de sal marina, sin cítricos.</li>
+          <li><strong>Al volver:</strong> Marca "Vuelta de vacaciones" en Progreso, espera 4 días a que se estabilice el glucógeno y retoma el Plan Normal sin compensar.</li>
+        </ul>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR MÓVIL -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <button onclick="switchTab('plan')" data-tab-mobile="plan" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition-colors">
+      <span class="text-base leading-none">🍽️</span>
+      <span class="text-[10px] font-bold">Hoy / Plan</span>
+    </button>
+    <button onclick="switchTab('shopping')" data-tab-mobile="shopping" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition-colors">
+      <span class="text-base leading-none">🛒</span>
+      <span class="text-[10px] font-bold">Compra</span>
+    </button>
+    <button onclick="switchTab('progress')" data-tab-mobile="progress" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition-colors">
+      <span class="text-base leading-none">📈</span>
+      <span class="text-[10px] font-bold">Progreso</span>
+    </button>
+    <button onclick="switchTab('guide')" data-tab-mobile="guide" class="flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition-colors">
+      <span class="text-base leading-none">📘</span>
+      <span class="text-[10px] font-bold">Guía</span>
+    </button>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATOS DEL PLAN (83 -> 90 KG · SOLO 3 SUPLEMENTOS)
+    // =========================================================================
+
+    const DAYS = [
+      { key: 'lun', short: 'Lun', name: 'Lunes', tag: 'Gym 07:00', type: 'gym', kcal: 3250, p: 185, c: 430, f: 88, deloadAffected: true },
+      { key: 'mar', short: 'Mar', name: 'Martes', tag: 'Rugby 20:00', type: 'rugby', kcal: 3450, p: 175, c: 510, f: 75, deloadAffected: false },
+      { key: 'mie', short: 'Mié', name: 'Miércoles', tag: 'Gym 07:00', type: 'gym', kcal: 3250, p: 185, c: 430, f: 88, deloadAffected: true },
+      { key: 'jue', short: 'Jue', name: 'Jueves', tag: 'Doble', type: 'double', kcal: 3650, p: 190, c: 545, f: 75, deloadAffected: false },
+      { key: 'vie', short: 'Vie', name: 'Viernes', tag: 'Gym 07:00', type: 'gym', kcal: 3250, p: 185, c: 430, f: 88, deloadAffected: true },
+      { key: 'sab', short: 'Sáb', name: 'Sábado', tag: 'Partido', type: 'match', kcal: 3550, p: 180, c: 535, f: 75, deloadAffected: false },
+      { key: 'dom', short: 'Dom', name: 'Domingo', tag: 'Descanso', type: 'rest', kcal: 2950, p: 170, c: 360, f: 90, deloadAffected: true }
+    ];
+
+    const VACATION_RULES = [
+      {
+        id: 'r1',
+        title: '1. Compensa en el mismo día (nunca al día siguiente)',
+        desc: 'Si tienes una comida o cena festiva potente, haz el resto de tomas de ese día más ligeras en carbohidrato y grasa (proteína + verdura + fruta). Nunca ayunes todo el día ni te castigues al día siguiente.'
+      },
+      {
+        id: 'r2',
+        title: '2. Escudo antirreflujo fuera de casa',
+        desc: 'Pide salsas aparte, evita fritos, chocolate negro y cítricos por la noche. Si tomas alcohol, que sea al mediodía y alternando siempre con agua sin gas.'
+      },
+      {
+        id: 'r3',
+        title: '3. Caminata digestiva de 15–20 min',
+        desc: 'Tras comidas pesadas o familiares, sal a caminar 15–20 min a paso tranquilo. Acelera el vaciado gástrico, frena la acidez y estabiliza la glucosa.'
+      },
+      {
+        id: 'r4',
+        title: '4. Estímulo mínimo opcional (2 × 35 min)',
+        desc: 'Si tienes acceso a un gimnasio básico o espacio en casa, 2 sesiones cortas full-body por semana (sin llegar al fallo) mantienen el 100% de tu fuerza durante 14 días.'
+      }
+    ];
+
+    const SHOPPING_LISTS = {
+      normal: [
+        {
+          id: 'prot', title: '🥩 Proteínas frescas',
+          items: [
+            { id: 'n_p1', name: 'Pechuga de pollo / pavo', qty: '1,6 kg' },
+            { id: 'n_p2', name: 'Pechuga de pavo natural (lonchas limpias)', qty: '600 g' },
+            { id: 'n_p3', name: 'Salmón o caballa fresca (mediodía)', qty: '500 g' },
+            { id: 'n_p4', name: 'Pescado blanco (merluza, bacalao, lubina)', qty: '900 g' },
+            { id: 'n_p5', name: 'Ternera magra o solomillo de cerdo', qty: '350 g' }
+          ]
+        },
+        {
+          id: 'dairy', title: '🥚 Huevos y lácteos suaves',
+          items: [
+            { id: 'n_d1', name: 'Huevos camperos', qty: '18 uds' },
+            { id: 'n_d2', name: 'Claras de huevo líquidas', qty: '1 L' },
+            { id: 'n_d3', name: 'Yogur natural alto en proteína o kéfir sin lactosa', qty: '1 kg' }
+          ]
+        },
+        {
+          id: 'carbs', title: '🍚 Carbohidratos de fácil digestión',
+          items: [
+            { id: 'n_c1', name: 'Arroz basmati o jazmín', qty: '1,5 kg' },
+            { id: 'n_c2', name: 'Patatas y/o boniato', qty: '3,5 kg' },
+            { id: 'n_c3', name: 'Crema de arroz instantánea / avena', qty: '600 g / 500 g' },
+            { id: 'n_c4', name: 'Pan de masa madre (2 hogazas)', qty: '~1 kg' },
+            { id: 'n_c5', name: 'Tortitas de arroz suaves', qty: '3 paquetes' },
+            { id: 'n_c6', name: 'Pasta de arroz o espelta', qty: '500 g' }
+          ]
+        },
+        {
+          id: 'produce', title: '🍌 Frutas y verduras antirreflujo',
+          items: [
+            { id: 'n_v1', name: 'Plátanos maduros', qty: '14–16 uds' },
+            { id: 'n_v2', name: 'Dátiles sin hueso (pre/intra campo y partido)', qty: '300 g' },
+            { id: 'n_v3', name: 'Peras, manzanas, papaya o melón', qty: '2 kg' },
+            { id: 'n_v4', name: 'Arándanos', qty: '250 g' },
+            { id: 'n_v5', name: 'Calabacines, judías verdes, zanahoria y calabaza', qty: '3 kg surtido' },
+            { id: 'n_v6', name: 'Jengibre fresco', qty: '1 raíz' }
+          ]
+        },
+        {
+          id: 'fats', title: '🫒 Grasas saludables y despensa',
+          items: [
+            { id: 'n_f1', name: 'Aceite de oliva virgen extra (AOVE)', qty: '1 botella' },
+            { id: 'n_f2', name: 'Nueces naturales', qty: '250 g' },
+            { id: 'n_f3', name: 'Miel suave de flores (isotónico y desayuno)', qty: '1 bote' },
+            { id: 'n_f4', name: 'Sal marina fina', qty: 'Despensa' }
+          ]
+        },
+        {
+          id: 'supps', title: '💊 Suplementación (Solo los 3 elegidos)',
+          items: [
+            { id: 'n_s1', name: 'Proteína Aislada de Suero (Whey Isolate)', qty: 'Reposición' },
+            { id: 'n_s2', name: 'Creatina Monohidrato (5 g/día)', qty: 'Stock' },
+            { id: 'n_s3', name: 'Omega-3 EPA+DHA (2–3 g/día)', qty: 'Stock' }
+          ]
+        }
+      ],
+      deload: [
+        {
+          id: 'prot', title: '🥩 Proteínas frescas (intactas)',
+          items: [
+            { id: 'd_p1', name: 'Pechuga de pollo / pavo', qty: '1,6 kg' },
+            { id: 'd_p2', name: 'Pechuga de pavo natural (lonchas limpias)', qty: '600 g' },
+            { id: 'd_p3', name: 'Salmón o caballa fresca (mediodía)', qty: '500 g' },
+            { id: 'd_p4', name: 'Pescado blanco (merluza, bacalao, lubina)', qty: '900 g' },
+            { id: 'd_p5', name: 'Ternera magra o solomillo de cerdo', qty: '350 g' }
+          ]
+        },
+        {
+          id: 'dairy', title: '🥚 Huevos y lácteos suaves',
+          items: [
+            { id: 'd_d1', name: 'Huevos camperos', qty: '18 uds' },
+            { id: 'd_d2', name: 'Claras de huevo líquidas', qty: '1 L' },
+            { id: 'd_d3', name: 'Yogur natural alto en proteína o kéfir sin lactosa', qty: '1 kg' }
+          ]
+        },
+        {
+          id: 'carbs', title: '🍚 Carbohidratos (-15% por descarga)',
+          items: [
+            { id: 'd_c1', name: 'Arroz basmati o jazmín', qty: '1,2 kg' },
+            { id: 'd_c2', name: 'Patatas y/o boniato', qty: '2,8 kg' },
+            { id: 'd_c3', name: 'Crema de arroz instantánea / avena', qty: '500 g' },
+            { id: 'd_c4', name: 'Pan de masa madre (1–2 hogazas)', qty: '800 g' },
+            { id: 'd_c5', name: 'Tortitas de arroz suaves', qty: '2 paquetes' }
+          ]
+        },
+        {
+          id: 'produce', title: '🍌 Frutas y verduras antirreflujo',
+          items: [
+            { id: 'd_v1', name: 'Plátanos maduros', qty: '12 uds' },
+            { id: 'd_v2', name: 'Dátiles sin hueso (campo y partido)', qty: '250 g' },
+            { id: 'd_v3', name: 'Peras, manzanas, papaya o melón', qty: '2 kg' },
+            { id: 'd_v4', name: 'Calabacines, judías verdes, zanahoria y calabaza', qty: '3 kg surtido' },
+            { id: 'd_v5', name: 'Jengibre fresco', qty: '1 raíz' }
+          ]
+        },
+        {
+          id: 'fats', title: '🫒 Grasas saludables y despensa',
+          items: [
+            { id: 'd_f1', name: 'Aceite de oliva virgen extra (AOVE)', qty: '1 botella' },
+            { id: 'd_f2', name: 'Nueces naturales', qty: '250 g' },
+            { id: 'd_f3', name: 'Miel suave de flores', qty: '1 bote' },
+            { id: 'd_f4', name: 'Sal marina fina', qty: 'Despensa' }
+          ]
+        },
+        {
+          id: 'supps', title: '💊 Suplementación (Solo los 3 elegidos)',
+          items: [
+            { id: 'd_s1', name: 'Proteína Aislada de Suero (Whey Isolate)', qty: 'Reposición' },
+            { id: 'd_s2', name: 'Creatina Monohidrato (5 g/día)', qty: 'Stock' },
+            { id: 'd_s3', name: 'Omega-3 EPA+DHA (2–3 g/día)', qty: 'Stock' }
+          ]
+        }
+      ],
+      vacation: [
+        {
+          id: 'prot', title: '🥩 Proteínas versátiles (viaje / apartamento)',
+          items: [
+            { id: 'v_p1', name: 'Filetes de pechuga de pollo / pavo', qty: '1,2 kg' },
+            { id: 'v_p2', name: 'Pechuga de pavo natural (lonchas limpias)', qty: '500 g' },
+            { id: 'v_p3', name: 'Lomos de merluza o bacalao (fresco o congelado)', qty: '800 g' }
+          ]
+        },
+        {
+          id: 'dairy', title: '🥚 Huevos y lácteos suaves',
+          items: [
+            { id: 'v_d1', name: 'Huevos camperos (desayunos y cenas rápidas)', qty: '18 uds' },
+            { id: 'v_d2', name: 'Yogur alto en proteína o kéfir sin lactosa', qty: '1 kg' }
+          ]
+        },
+        {
+          id: 'carbs', title: '🍚 Carbohidratos (-30% · sin extras de campo)',
+          items: [
+            { id: 'v_c1', name: 'Pan de masa madre (tostadas y acompañamiento)', qty: '1 hogaza' },
+            { id: 'v_c2', name: 'Arroz blanco o vasitos cocidos (rápido)', qty: '750 g' },
+            { id: 'v_c3', name: 'Patatas para cocer o microondas', qty: '2 kg' }
+          ]
+        },
+        {
+          id: 'produce', title: '🍌 Fruta suave y verdura lista para plancha/vapor',
+          items: [
+            { id: 'v_v1', name: 'Plátanos maduros', qty: '8–10 uds' },
+            { id: 'v_v2', name: 'Peras, manzanas o frutos rojos', qty: '1,5 kg' },
+            { id: 'v_v3', name: 'Verdura lista para vapor/plancha (calabacín, judías, crema calabaza)', qty: '2 kg' }
+          ]
+        },
+        {
+          id: 'fats', title: '🫒 Grasas saludables y básicos',
+          items: [
+            { id: 'v_f1', name: 'Aceite de oliva virgen extra (AOVE)', qty: '1 botella pequeña' },
+            { id: 'v_f2', name: 'Nueces naturales', qty: '200 g' }
+          ]
+        },
+        {
+          id: 'supps', title: '💊 Suplementación de viaje (Solo los 3 elegidos)',
+          items: [
+            { id: 'v_s1', name: 'Proteína Aislada de Suero (Whey Isolate · seguro proteico)', qty: 'Llevar' },
+            { id: 'v_s2', name: 'Creatina Monohidrato (5 g/día fija)', qty: 'Llevar' },
+            { id: 'v_s3', name: 'Omega-3 EPA+DHA (2–3 g en comida)', qty: 'Llevar' }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. ESTADO Y PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+
+    const STORAGE_KEY = 'rugby_back_83_90_v3';
+
+    function getTodayKey() {
+      const map = ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'];
+      return map[new Date().getDay()] || 'lun';
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+      }
+      return {
+        activeTab: 'plan',
+        globalMode: 'normal',       // 'normal' | 'deload' | 'vacation'
+        shoppingViewMode: 'normal', // sincronizado con globalMode al cambiar
+        selectedDay: getTodayKey(),
+        matchTime: '16:00',
+        vacationActivity: 'rest',   // 'rest' | 'active'
+        openVacationRule: 'r1',
+        completedMeals: {},
+        completedVacationMeals: {},
+        mealChoices: {
+          preGym: 'crema',
+          breakfast: 'sweet',
+          lunchCarb: 'arroz',
+          lunchProt: 'pollo',
+          dinnerProt: 'pescado',
+          dinnerCarb: 'pure',
+          dinnerExpress: false
+        },
+        shoppingChecked: { normal: {}, deload: {}, vacation: {} },
+        customShoppingItems: { normal: [], deload: [], vacation: [] },
+        collapsedCategories: {},
+        progressEntries: [
+          {
+            id: 'init',
+            date: new Date().toISOString().split('T')[0],
+            weight: 83.0,
+            waist: 86.0,
+            spark: 4,
+            postVacation: false
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let resetConfirmPending = false;
+    let resetConfirmTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error guardando estado:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function shiftTime(timeStr, offsetMinutes) {
+      const [h, m] = timeStr.split(':').map(Number);
+      let total = h * 60 + m + offsetMinutes;
+      total = ((total % 1440) + 1440) % 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 3. SELECTOR GLOBAL DE 3 MODOS Y NAVEGACIÓN
+    // =========================================================================
+
+    function setGlobalMode(mode) {
+      state.globalMode = mode;
+      state.shoppingViewMode = mode; // sincroniza automáticamente la compra
+      saveState();
+      renderGlobalModeUI();
+      if (state.activeTab === 'plan') renderPlanTab();
+      if (state.activeTab === 'shopping') renderShoppingTab();
+
+      const labels = {
+        normal: 'Plan Normal activado',
+        deload: 'Semana de Descarga activada (-200 kcal)',
+        vacation: 'Modo Vacaciones / Mantenimiento activado'
+      };
+      showToast(labels[mode]);
+    }
+
+    function renderGlobalModeUI() {
+      const logo = document.getElementById('header-logo');
+      const logoCls = {
+        normal: 'w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center shadow-sm text-lg transition-colors',
+        deload: 'w-9 h-9 rounded-xl bg-slate-700 text-white flex items-center justify-center shadow-sm text-lg transition-colors',
+        vacation: 'w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm text-lg transition-colors'
+      };
+      logo.className = logoCls[state.globalMode];
+
+      const activeBtnCls = {
+        normal: 'py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center leading-tight bg-emerald-800 text-white shadow-sm',
+        deload: 'py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center leading-tight bg-slate-700 text-white shadow-sm',
+        vacation: 'py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-center leading-tight bg-amber-600 text-white shadow-sm'
+      };
+      const inactiveBtnCls = 'py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-center leading-tight text-slate-600 hover:text-slate-900';
+
+      ['normal', 'deload', 'vacation'].forEach(m => {
+        const btn = document.querySelector(`[data-mode-btn="${m}"]`);
+        if (btn) btn.className = state.globalMode === m ? activeBtnCls[m] : inactiveBtnCls;
+      });
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      ['plan', 'shopping', 'progress', 'guide'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+
+        const dBtn = document.querySelector(`[data-tab-btn="${t}"]`);
+        if (dBtn) {
+          dBtn.className = t === tabId
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-900 shadow-sm transition-all'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        }
+
+        const mBtn = document.querySelector(`[data-tab-mobile="${t}"]`);
+        if (mBtn) {
+          mBtn.className = t === tabId
+            ? 'flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-900 bg-emerald-50 transition-colors'
+            : 'flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-500 transition-colors';
+        }
+      });
+
+      if (tabId === 'plan') renderPlanTab();
+      if (tabId === 'shopping') renderShoppingTab();
+      if (tabId === 'progress') renderProgressTab();
+    }
+
+    // =========================================================================
+    // 4. PESTAÑA 1: HOY / PLAN (NORMAL, DESCARGA Y VACACIONES)
+    // =========================================================================
+
+    function selectDay(dayKey) {
+      state.selectedDay = dayKey;
+      saveState();
+      renderPlanTab();
+    }
+
+    function setMatchTime(timeStr) {
+      if (!timeStr) return;
+      state.matchTime = timeStr;
+      saveState();
+      renderPlanTab();
+    }
+
+    function toggleMealComplete(mealId) {
+      const day = state.selectedDay;
+      if (!state.completedMeals[day]) state.completedMeals[day] = {};
+      state.completedMeals[day][mealId] = !state.completedMeals[day][mealId];
+      saveState();
+      renderPlanTab();
+    }
+
+    function resetDayChecks() {
+      state.completedMeals[state.selectedDay] = {};
+      saveState();
+      renderPlanTab();
+      showToast('Marcas del día reiniciadas');
+    }
+
+    function setMealChoice(key, val) {
+      state.mealChoices[key] = val;
+      saveState();
+      renderPlanTab();
+    }
+
+    function toggleDinnerExpress() {
+      state.mealChoices.dinnerExpress = !state.mealChoices.dinnerExpress;
+      saveState();
+      renderPlanTab();
+    }
+
+    function setVacationActivity(act) {
+      state.vacationActivity = act;
+      saveState();
+      renderVacationView();
+    }
+
+    function toggleVacationMeal(id) {
+      state.completedVacationMeals[id] = !state.completedVacationMeals[id];
+      saveState();
+      renderVacationView();
+    }
+
+    function resetVacationChecks() {
+      state.completedVacationMeals = {};
+      saveState();
+      renderVacationView();
+      showToast('Día de mantenimiento reiniciado');
+    }
+
+    function toggleVacationRule(id) {
+      state.openVacationRule = state.openVacationRule === id ? null : id;
+      saveState();
+      renderVacationView();
+    }
+
+    function renderPlanTab() {
+      const isVac = state.globalMode === 'vacation';
+      document.getElementById('plan-regular-view').classList.toggle('hidden', isVac);
+      document.getElementById('plan-vacation-view').classList.toggle('hidden', !isVac);
+
+      if (isVac) {
+        renderVacationView();
+      } else {
+        renderRegularPlanView();
+      }
+    }
+
+    function renderRegularPlanView() {
+      const dayObj = DAYS.find(d => d.key === state.selectedDay) || DAYS[0];
+      const isDeloadMode = state.globalMode === 'deload';
+      const isDeloadApplied = isDeloadMode && dayObj.deloadAffected;
+
+      // 1. Selector de días
+      document.getElementById('day-selector').innerHTML = DAYS.map(d => {
+        const active = d.key === state.selectedDay;
+        const activeCls = isDeloadMode
+          ? 'bg-slate-700 text-white border-slate-700 shadow-sm'
+          : 'bg-emerald-800 text-white border-emerald-800 shadow-sm';
+        return `
+          <button onclick="selectDay('${d.key}')"
+            class="flex-1 min-w-[60px] flex flex-col items-center py-2 px-1.5 rounded-2xl border transition-all ${active ? activeCls : 'bg-white text-slate-700 border-slate-200/80 hover:border-emerald-300'}">
+            <span class="text-xs font-bold">${d.short}</span>
+            <span class="text-[10px] font-medium mt-0.5 ${active ? 'text-white/80' : 'text-slate-400'}">${d.tag}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 2. Banner Descarga
+      document.getElementById('deload-banner').classList.toggle('hidden', !isDeloadMode);
+
+      // 3. Resumen de macros
+      const kcal = isDeloadApplied ? dayObj.kcal - 200 : dayObj.kcal;
+      const carbs = isDeloadApplied ? dayObj.c - 50 : dayObj.c;
+      const summaryCard = document.getElementById('day-summary-card');
+      summaryCard.className = isDeloadMode
+        ? 'rounded-2xl p-4 shadow-md text-white bg-gradient-to-br from-slate-800 via-slate-700 to-slate-800 transition-all'
+        : 'rounded-2xl p-4 shadow-md text-white bg-gradient-to-br from-emerald-900 via-emerald-800 to-green-800 transition-all';
+
+      summaryCard.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs text-white/80 font-medium">${dayObj.name} · ${dayObj.tag}</p>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span class="text-2xl font-extrabold tracking-tight">${kcal.toLocaleString('es-ES')}</span>
+              <span class="text-xs text-white/80 font-semibold">kcal objetivo</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-white/15 text-[11px] font-bold">
+            ${isDeloadApplied ? 'Descarga (-200)' : (isDeloadMode ? 'Sin recorte' : 'Plan Normal')}
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/15">
+          <div class="bg-black/15 rounded-xl p-2 text-center">
+            <p class="text-[10px] text-white/75 uppercase font-semibold">Proteína</p>
+            <p class="text-sm font-bold mt-0.5">${dayObj.p} g</p>
+          </div>
+          <div class="bg-black/15 rounded-xl p-2 text-center">
+            <p class="text-[10px] text-white/75 uppercase font-semibold">Carbos</p>
+            <p class="text-sm font-bold mt-0.5 ${isDeloadApplied ? 'text-amber-300' : ''}">${carbs} g</p>
+          </div>
+          <div class="bg-black/15 rounded-xl p-2 text-center">
+            <p class="text-[10px] text-white/75 uppercase font-semibold">Grasas</p>
+            <p class="text-sm font-bold mt-0.5">${dayObj.f} g</p>
+          </div>
+        </div>
+      `;
+
+      // 4. Calculador Partido (Sábado)
+      const matchCard = document.getElementById('match-time-card');
+      matchCard.classList.toggle('hidden', dayObj.type !== 'match');
+      if (dayObj.type === 'match') {
+        document.getElementById('match-time-input').value = state.matchTime;
+        document.querySelectorAll('[data-match-preset]').forEach(btn => {
+          const isCur = btn.getAttribute('data-match-preset') === state.matchTime;
+          btn.className = isCur
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-amber-600 text-white border-amber-600 transition-all'
+            : 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-white text-amber-900 border-amber-200 hover:bg-amber-100 transition-all';
+        });
+      }
+
+      // 5. Tarjetas de comidas
+      const doneMap = state.completedMeals[dayObj.key] || {};
+      const mc = state.mealChoices;
+      const cards = [];
+
+      function mealCard({ id, time, title, badge, badgeCls = 'bg-slate-100 text-slate-600', bodyHtml }) {
+        const done = !!doneMap[id];
+        return `
+          <div class="bg-white rounded-2xl border ${done ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200/80'} p-4 shadow-sm transition-all">
+            <div class="flex items-start gap-3">
+              <button onclick="toggleMealComplete('${id}')" aria-label="Marcar comida"
+                class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${done ? 'bg-emerald-700 border-emerald-700 text-white' : 'border-slate-300 bg-white text-transparent hover:border-emerald-600'}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-lg">${time}</span>
+                    <h3 class="text-sm font-bold ${done ? 'line-through text-slate-400' : 'text-slate-900'}">${title}</h3>
+                  </div>
+                  ${badge ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg ${badgeCls}">${badge}</span>` : ''}
+                </div>
+                <div class="mt-2.5 ${done ? 'opacity-55' : ''}">${bodyHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Pre/Intra Gym (07:00)
+      if (['gym', 'double'].includes(dayObj.type)) {
+        cards.push(mealCard({
+          id: 'pre_gym',
+          time: '06:35–07:00',
+          title: 'Pre / Intra Gym (Natural)',
+          badge: 'Digestión rápida',
+          badgeCls: 'bg-emerald-100 text-emerald-900',
+          bodyHtml: `
+            <div class="flex gap-1.5 mb-2">
+              <button onclick="setMealChoice('preGym','crema')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.preGym === 'crema' ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">🥣 Crema de arroz</button>
+              <button onclick="setMealChoice('preGym','platano')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.preGym === 'platano' ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">🍌 Plátano + dátiles</button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ${mc.preGym === 'crema'
+                ? '<strong>30 g crema de arroz instantánea</strong> en agua templada + <strong>15 g proteína whey</strong> + pizca de sal marina.'
+                : '<strong>1 plátano maduro + 2 dátiles</strong> + <strong>15 g proteína whey</strong> en agua + pizca de sal marina.'}
+            </p>
+          `
+        }));
+      }
+
+      // Desayuno
+      const isWeekend = ['match', 'rest'].includes(dayObj.type);
+      cards.push(mealCard({
+        id: 'breakfast',
+        time: isWeekend ? '09:30' : '08:45',
+        title: 'Desayuno Post-Gym',
+        badge: 'Base diaria',
+        bodyHtml: `
+          <div class="flex gap-1.5 mb-2">
+            <button onclick="setMealChoice('breakfast','sweet')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.breakfast === 'sweet' ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">🍯 Dulce (3 min)</button>
+            <button onclick="setMealChoice('breakfast','savory')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.breakfast === 'savory' ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">🍳 Salado (5 min)</button>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            ${mc.breakfast === 'sweet'
+              ? '<strong>80 g crema de arroz</strong> (o avena cocida) + <strong>35 g proteína whey</strong> + 1 plátano maduro + miel suave + 20 g nueces.'
+              : '<strong>100 g pan de masa madre</strong> + 10 ml AOVE + <strong>2 huevos</strong> + <strong>100 g pavo natural</strong> + plátano o arándanos.'}
+          </p>
+          <div class="mt-2 inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-medium">
+            💊 +5 g Creatina (si prefieres tomarla aquí)
+          </div>
+        `
+      }));
+
+      // Sábado: Partido
+      if (dayObj.type === 'match') {
+        const tPre = shiftTime(state.matchTime, -180);
+        const tWarm = shiftTime(state.matchTime, -45);
+        const tHalf = shiftTime(state.matchTime, 45);
+        const tPost = shiftTime(state.matchTime, 100);
+
+        cards.push(mealCard({
+          id: 'match_pre',
+          time: tPre,
+          title: 'Comida Pre-Partido (T - 3h)',
+          badge: 'Sin fibra ni grasa',
+          badgeCls: 'bg-amber-100 text-amber-900',
+          bodyHtml: `
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>130 g arroz blanco</strong> (en seco) + <strong>160 g pollo, pavo o huevos</strong> + pizca extra de sal marina. Cero verduras crudas ni grasas pesadas.
+            </p>
+            <div class="mt-2 inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-900 border border-emerald-200/60 px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+              💊 +2–3 g Omega-3 (EPA+DHA) y 5 g Creatina
+            </div>
+          `
+        }));
+
+        cards.push(mealCard({
+          id: 'match_warm',
+          time: tWarm,
+          title: 'Toma Ligera (T - 45 min)',
+          badge: 'Natural',
+          badgeCls: 'bg-emerald-100 text-emerald-900',
+          bodyHtml: `<p class="text-xs text-slate-600"><strong>1 plátano maduro</strong> + agua con una pizca de sal marina.</p>`
+        }));
+
+        cards.push(mealCard({
+          id: 'match_half',
+          time: tHalf,
+          title: 'Descanso (T + 45 min)',
+          badge: 'Isotónico casero',
+          badgeCls: 'bg-amber-100 text-amber-900',
+          bodyHtml: `<p class="text-xs text-slate-600"><strong>2–3 dátiles</strong> o bebida casera de <strong>agua + miel suave (o zumo de manzana diluido) + pizca de sal marina</strong> (sin cítricos).</p>`
+        }));
+
+        cards.push(mealCard({
+          id: 'match_post',
+          time: tPost,
+          title: 'Post-Partido (T + 100 min)',
+          badge: 'Recuperación',
+          badgeCls: 'bg-emerald-100 text-emerald-900',
+          bodyHtml: `<p class="text-xs text-slate-600"><strong>35 g proteína whey</strong> en agua + <strong>1 plátano grande</strong> + <strong>4–5 tortitas de arroz con miel</strong> (antes del tercer tiempo).</p>`
+        }));
+      } else {
+        // Comida 13:30
+        const carbMap = {
+          arroz: isDeloadApplied ? '95 g arroz basmati/jazmín (en seco · descarga)' : '120 g arroz basmati/jazmín (en seco)',
+          pasta: isDeloadApplied ? '95 g pasta de arroz/espelta (descarga)' : '120 g pasta de arroz o espelta',
+          patata: isDeloadApplied ? '350 g patata o boniato cocido (descarga)' : '450 g patata o boniato cocido'
+        };
+        const protMap = {
+          pollo: '180 g pechuga de pollo o pavo',
+          salmon: '170 g salmón o caballa (2–3 veces/sem, solo mediodía)',
+          ternera: '180 g ternera magra o solomillo de cerdo'
+        };
+
+        cards.push(mealCard({
+          id: 'lunch',
+          time: '13:30',
+          title: 'Comida Principal',
+          badge: isDeloadApplied ? 'Descarga (-25g CH)' : 'Plato único',
+          badgeCls: isDeloadApplied ? 'bg-slate-200 text-slate-800' : 'bg-slate-100 text-slate-600',
+          bodyHtml: `
+            <div class="space-y-2 mb-2.5">
+              <div class="flex flex-wrap gap-1.5">
+                ${['arroz', 'pasta', 'patata'].map(k => `
+                  <button onclick="setMealChoice('lunchCarb','${k}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.lunchCarb === k ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    ${k === 'arroz' ? 'Arroz' : k === 'pasta' ? 'Pasta arroz/espelta' : 'Patata/Boniato'}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['pollo', 'salmon', 'ternera'].map(k => `
+                  <button onclick="setMealChoice('lunchProt','${k}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.lunchProt === k ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    ${k === 'pollo' ? 'Pollo/Pavo' : k === 'salmon' ? 'Salmón/Caballa' : 'Ternera/Solomillo'}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>${carbMap[mc.lunchCarb]}</strong> + <strong>${protMap[mc.lunchProt]}</strong> + verdura suave cocida + <strong>15 ml AOVE</strong> + fruta suave (pera, melón, papaya o manzana pelada).
+            </p>
+            <div class="mt-2.5 inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-900 border border-emerald-200/60 px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+              💊 +Omega-3 (2–3 g EPA+DHA) · +Creatina 5 g
+            </div>
+          `
+        }));
+
+        // Merienda 17:30
+        const isFieldDay = ['rugby', 'double'].includes(dayObj.type);
+        cards.push(mealCard({
+          id: 'snack',
+          time: '17:30',
+          title: isFieldDay ? 'Merienda Pre-Rugby' : 'Merienda',
+          badge: isFieldDay ? 'Baja en grasa · Cero reflujo' : 'Base diaria',
+          badgeCls: isFieldDay ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600',
+          bodyHtml: isFieldDay
+            ? `<p class="text-xs text-slate-600 leading-relaxed"><strong>100 g pan de masa madre</strong> (o 7–8 tortitas de arroz) + <strong>100 g pavo natural o claras</strong> + <strong>1 plátano maduro</strong> + <strong>20 g miel suave</strong> (o 3 dátiles).</p>`
+            : `<p class="text-xs text-slate-600 leading-relaxed"><strong>250 g yogur natural alto en proteína</strong> (o kéfir sin lactosa) + <strong>50 g tortitas de arroz o pan masa madre</strong> + 1 plátano o pera + <strong>20 g nueces</strong>.</p>`
+        }));
+
+        // Intra-Rugby Natural 20:00
+        if (isFieldDay) {
+          cards.push(mealCard({
+            id: 'intra_rugby',
+            time: '20:00',
+            title: 'Intra-Rugby Natural (Campo)',
+            badge: 'Isotónico casero',
+            badgeCls: 'bg-emerald-100 text-emerald-900',
+            bodyHtml: `<p class="text-xs text-slate-600 leading-relaxed"><strong>Bidón casero sin ácidos:</strong> 750 ml agua + 30–35 g miel suave (o zumo de manzana diluido) + 1/4 cdta sal marina <em>(o agua + 3 dátiles antes de saltar al campo)</em>.</p>`
+          }));
+        }
+      }
+
+      // Cena Antirreflujo 21:30
+      const isFieldNight = ['rugby', 'double'].includes(dayObj.type);
+      const dProtMap = {
+        pescado: '180 g merluza, bacalao o lubina',
+        pollo: '180 g pollo o pavo a la plancha',
+        tortilla: 'Tortilla de 2 huevos + 150 ml claras'
+      };
+      const dCarbMap = {
+        pure: isDeloadApplied ? '280–300 g puré de patata casero (descarga)' : '380–400 g patata cocida en puré casero',
+        arroz: isDeloadApplied ? '70–75 g arroz blanco (descarga)' : '90–100 g arroz blanco (en seco)'
+      };
+
+      cards.push(mealCard({
+        id: 'dinner',
+        time: '21:30',
+        title: 'Cena Antirreflujo',
+        badge: isDeloadApplied ? 'Descarga (-25g CH)' : 'Digestión rápida',
+        badgeCls: isDeloadApplied ? 'bg-slate-200 text-slate-800' : 'bg-slate-100 text-slate-600',
+        bodyHtml: `
+          ${isFieldNight ? `
+            <button onclick="toggleDinnerExpress()" class="mb-2.5 w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${mc.dinnerExpress ? 'bg-amber-100 border-amber-300 text-amber-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <span>⚡ Plan B Express (Mar/Jue si llegas tarde)</span>
+              <span class="font-bold">${mc.dinnerExpress ? 'ACTIVO' : 'Activar'}</span>
+            </button>
+          ` : ''}
+
+          ${(isFieldNight && mc.dinnerExpress) ? `
+            <p class="text-xs text-amber-950 bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/70 leading-relaxed">
+              <strong>Plan B Express:</strong> Tortilla de 2 huevos + 100 g pavo natural + <strong>60 g crema de arroz</strong> (vaciado rápido para dormir sin pesadez).
+            </p>
+          ` : `
+            <div class="space-y-2 mb-2.5">
+              <div class="flex flex-wrap gap-1.5">
+                ${['pescado', 'pollo', 'tortilla'].map(k => `
+                  <button onclick="setMealChoice('dinnerProt','${k}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.dinnerProt === k ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    ${k === 'pescado' ? 'Pescado blanco' : k === 'pollo' ? 'Pollo/Pavo' : 'Tortilla + claras'}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['pure', 'arroz'].map(k => `
+                  <button onclick="setMealChoice('dinnerCarb','${k}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${mc.dinnerCarb === k ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    ${k === 'pure' ? 'Puré de patata' : 'Arroz blanco'}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>${dProtMap[mc.dinnerProt]}</strong> + <strong>${dCarbMap[mc.dinnerCarb]}</strong> + verdura cocida suave + <strong>10 ml AOVE</strong>.
+            </p>
+          `}
+
+          <div class="mt-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200/60 text-[11px] text-slate-600">
+            🌙 <strong>Regla antirreflujo:</strong> Espera al menos <strong>90 minutos</strong> tras cenar antes de acostarte.
+          </div>
+        `
+      }));
+
+      document.getElementById('meals-container').innerHTML = cards.join('');
+    }
+
+    function renderVacationView() {
+      const isAct = state.vacationActivity === 'active';
+
+      // Sub-selector botones
+      document.getElementById('vac-btn-rest').className = !isAct
+        ? 'py-2 px-2 rounded-lg text-xs font-bold transition-all text-center bg-white text-amber-900 shadow-sm'
+        : 'py-2 px-2 rounded-lg text-xs font-semibold transition-all text-center text-white/85 hover:text-white';
+      document.getElementById('vac-btn-active').className = isAct
+        ? 'py-2 px-2 rounded-lg text-xs font-bold transition-all text-center bg-white text-teal-900 shadow-sm'
+        : 'py-2 px-2 rounded-lg text-xs font-semibold transition-all text-center text-white/85 hover:text-white';
+
+      // Macros vacacionales
+      const macros = isAct
+        ? { kcal: '2.800–2.900', p: '175 g', c: '350 g', f: '82 g' }
+        : { kcal: '2.550–2.650', p: '170 g', c: '290 g', f: '82 g' };
+
+      document.getElementById('vacation-macros-box').innerHTML = `
+        <div class="bg-black/15 rounded-xl p-2 text-center">
+          <p class="text-[10px] text-white/80 uppercase font-semibold">Calorías</p>
+          <p class="text-xs sm:text-sm font-bold mt-0.5">${macros.kcal}</p>
+        </div>
+        <div class="bg-black/15 rounded-xl p-2 text-center">
+          <p class="text-[10px] text-white/80 uppercase font-semibold">Proteína</p>
+          <p class="text-xs sm:text-sm font-bold mt-0.5">${macros.p}</p>
+        </div>
+        <div class="bg-black/15 rounded-xl p-2 text-center">
+          <p class="text-[10px] text-white/80 uppercase font-semibold">Carbos</p>
+          <p class="text-xs sm:text-sm font-bold mt-0.5">${macros.c}</p>
+        </div>
+        <div class="bg-black/15 rounded-xl p-2 text-center">
+          <p class="text-[10px] text-white/80 uppercase font-semibold">Grasas</p>
+          <p class="text-xs sm:text-sm font-bold mt-0.5">${macros.f}</p>
+        </div>
+      `;
+
+      // Menú Visual Sin Báscula
+      const vacMeals = [
+        {
+          id: 'vm_1',
+          time: 'Mañana',
+          title: 'Desayuno sin prisas',
+          badge: 'Base proteica',
+          desc: '<strong>2–3 huevos</strong> (tortilla o revueltos) + <strong>2 tostadas de pan de masa madre</strong> con AOVE + <strong>1 fruta suave</strong> (plátano, pera o frutos rojos).<br><span class="text-teal-800 font-semibold">Comodín hotel:</span> Si el desayuno es flojo en proteína, añade <strong>1 cazo de Whey Isolate</strong> en agua.'
+        },
+        {
+          id: 'vm_2',
+          time: 'Mediodía',
+          title: 'Comida principal / fuera de casa',
+          badge: 'Regla visual',
+          desc: isAct
+            ? '<strong>2 palmas de proteína</strong> a la plancha/horno + <strong>1 puño y medio de patata o arroz</strong> + verdura suave + 1 fruta suave (extra de energía por caminatas/entreno).'
+            : '<strong>2 palmas de proteína</strong> a la plancha/horno (carne magra, pescado o marisco) + <strong>1 puño de patata cocida/asada o arroz</strong> + verdura o ensalada suave. <br><span class="text-emerald-800 font-semibold">💊 +Omega-3 (2–3 g) y Creatina (5 g).</span>'
+        },
+        {
+          id: 'vm_3',
+          time: 'Tarde',
+          title: 'Merienda opcional / comodín proteico',
+          badge: 'Saltable si comiste fuerte',
+          desc: '<strong>1 yogur alto en proteína</strong> (o 30 g de Whey Isolate) + <strong>1 pieza de fruta suave</strong>. Si la comida fue larga o copiosa, sáltatela sin problema.'
+        },
+        {
+          id: 'vm_4',
+          time: 'Noche',
+          title: 'Cena ligera antirreflujo',
+          badge: 'Clave mantenimiento',
+          desc: '<strong>Pescado blanco, pollo/pavo o huevos</strong> + <strong>verdura cocida o crema suave</strong> + <strong>media ración</strong> de patata o arroz. Deja 90 min antes de acostarte.'
+        }
+      ];
+
+      document.getElementById('vacation-meals-container').innerHTML = vacMeals.map(m => {
+        const done = !!state.completedVacationMeals[m.id];
+        return `
+          <div class="bg-white rounded-2xl border ${done ? 'border-teal-200 bg-teal-50/30' : 'border-slate-200/80'} p-4 shadow-sm transition-all">
+            <div class="flex items-start gap-3">
+              <button onclick="toggleVacationMeal('${m.id}')" aria-label="Marcar comida"
+                class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${done ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-300 bg-white text-transparent hover:border-teal-600'}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-lg">${m.time}</span>
+                    <h3 class="text-sm font-bold ${done ? 'line-through text-slate-400' : 'text-slate-900'}">${m.title}</h3>
+                  </div>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">${m.badge}</span>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 leading-relaxed ${done ? 'opacity-55' : ''}">${m.desc}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4 Reglas interactivas
+      document.getElementById('vacation-rules-container').innerHTML = VACATION_RULES.map(r => {
+        const open = state.openVacationRule === r.id;
+        return `
+          <div class="rounded-xl border ${open ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200 bg-slate-50/60'} overflow-hidden transition-all">
+            <button onclick="toggleVacationRule('${r.id}')" class="w-full px-3 py-2.5 flex items-center justify-between text-left gap-2">
+              <span class="text-xs font-bold text-slate-800">${r.title}</span>
+              <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="${open ? 'px-3 pb-3 text-xs text-slate-700 leading-relaxed' : 'hidden'}">
+              ${r.desc}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. PESTAÑA 2: LISTA DE LA COMPRA (SINCRONIZADA POR MODO)
+    // =========================================================================
+
+    function setShoppingViewMode(mode) {
+      state.shoppingViewMode = mode;
+      saveState();
+      renderShoppingTab();
+    }
+
+    function toggleShoppingItem(id) {
+      const m = state.shoppingViewMode;
+      if (!state.shoppingChecked[m]) state.shoppingChecked[m] = {};
+      state.shoppingChecked[m][id] = !state.shoppingChecked[m][id];
+      saveState();
+      renderShoppingTab();
+    }
+
+    function toggleCategory(catId) {
+      state.collapsedCategories[catId] = !state.collapsedCategories[catId];
+      saveState();
+      renderShoppingTab();
+    }
+
+    function addCustomItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('custom-item-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const m = state.shoppingViewMode;
+      if (!state.customShoppingItems[m]) state.customShoppingItems[m] = [];
+      state.customShoppingItems[m].push({ id: 'cust_' + Date.now(), name: val, qty: 'Propio' });
+      input.value = '';
+      saveState();
+      renderShoppingTab();
+      showToast('Artículo añadido');
+    }
+
+    function deleteCustomItem(id) {
+      const m = state.shoppingViewMode;
+      state.customShoppingItems[m] = (state.customShoppingItems[m] || []).filter(i => i.id !== id);
+      if (state.shoppingChecked[m]) delete state.shoppingChecked[m][id];
+      saveState();
+      renderShoppingTab();
+    }
+
+    function handleResetShopping() {
+      const btn = document.getElementById('reset-shopping-btn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = '¿Seguro? Pulsa de nuevo';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 transition-colors';
+        resetConfirmTimer = setTimeout(() => {
+          resetConfirmPending = false;
+          renderShoppingTab();
+        }, 3000);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      resetConfirmPending = false;
+      state.shoppingChecked[state.shoppingViewMode] = {};
+      saveState();
+      renderShoppingTab();
+      showToast('Lista desmarcada');
+    }
+
+    function getShoppingCategoriesForMode(mode) {
+      const base = [...(SHOPPING_LISTS[mode] || SHOPPING_LISTS.normal)];
+      const custom = state.customShoppingItems[mode] || [];
+      if (custom.length > 0) {
+        base.unshift({ id: 'custom_' + mode, title: '✨ Artículos Propios', items: custom, isCustom: true });
+      }
+      return base;
+    }
+
+    function copyShoppingList(includeAll) {
+      const m = state.shoppingViewMode;
+      const modeNames = { normal: 'Plan Normal', deload: 'Semana Descarga', vacation: 'Modo Vacaciones' };
+      const checkedMap = state.shoppingChecked[m] || {};
+      const cats = getShoppingCategoriesForMode(m);
+
+      const lines = [`🛒 *LISTA DE LA COMPRA · ${modeNames[m].toUpperCase()}*`, ''];
+      let count = 0;
+
+      cats.forEach(cat => {
+        const list = includeAll ? cat.items : cat.items.filter(i => !checkedMap[i.id]);
+        if (list.length === 0) return;
+        lines.push(`*${cat.title}*`);
+        list.forEach(i => {
+          const mark = checkedMap[i.id] ? 'x' : ' ';
+          lines.push(`- [${mark}] ${i.name} (${i.qty})`);
+          count++;
+        });
+        lines.push('');
+      });
+
+      if (count === 0) {
+        showToast('No hay productos pendientes por copiar');
+        return;
+      }
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n').trim();
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(includeAll ? 'Lista completa copiada' : 'Pendientes copiados para WhatsApp');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderShoppingTab() {
+      const m = state.shoppingViewMode;
+      const modeLabels = { normal: 'Plan Normal', deload: 'Semana Descarga', vacation: 'Modo Vacaciones (Mantenimiento)' };
+      document.getElementById('shopping-mode-subtitle').textContent = `Mostrando lista: ${modeLabels[m]}`;
+
+      ['normal', 'deload', 'vacation'].forEach(key => {
+        const btn = document.querySelector(`[data-shop-mode="${key}"]`);
+        if (btn) {
+          const activeCls = key === 'vacation'
+            ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-600 text-white shadow-sm transition-all'
+            : (key === 'deload'
+              ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-700 text-white shadow-sm transition-all'
+              : 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-emerald-800 text-white shadow-sm transition-all');
+          btn.className = key === m ? activeCls : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+
+      const cats = getShoppingCategoriesForMode(m);
+      const checkedMap = state.shoppingChecked[m] || {};
+      let total = 0, checked = 0;
+      cats.forEach(c => c.items.forEach(i => {
+        total++;
+        if (checkedMap[i.id]) checked++;
+      }));
+
+      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+      document.getElementById('shopping-counter-badge').textContent = `${checked}/${total}`;
+      const bar = document.getElementById('shopping-progress-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = m === 'vacation'
+        ? 'bg-amber-500 h-2.5 rounded-full transition-all duration-300'
+        : (m === 'deload' ? 'bg-slate-700 h-2.5 rounded-full transition-all duration-300' : 'bg-emerald-700 h-2.5 rounded-full transition-all duration-300');
+
+      if (!resetConfirmPending) {
+        const btn = document.getElementById('reset-shopping-btn');
+        btn.textContent = 'Desmarcar todo';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors';
+      }
+
+      document.getElementById('shopping-categories').innerHTML = cats.map(cat => {
+        const isCollapsed = !!state.collapsedCategories[cat.id];
+        const catDone = cat.items.filter(i => checkedMap[i.id]).length;
+        const allDone = catDone === cat.items.length && cat.items.length > 0;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <button onclick="toggleCategory('${cat.id}')" class="w-full px-4 py-3 flex items-center justify-between bg-slate-50/70 hover:bg-slate-100/70 transition-colors">
+              <span class="text-sm font-bold text-slate-800">${cat.title}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${allDone ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200/70 text-slate-600'}">${catDone}/${cat.items.length}</span>
+                <svg class="w-4 h-4 text-slate-400 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div class="${isCollapsed ? 'hidden' : 'divide-y divide-slate-100'}">
+              ${cat.items.map(item => {
+                const isChk = !!checkedMap[item.id];
+                return `
+                  <div class="px-4 py-2.5 flex items-center justify-between gap-3 ${isChk ? 'bg-slate-50/60' : ''}">
+                    <button onclick="toggleShoppingItem('${item.id}')" class="flex-1 flex items-center gap-3 text-left">
+                      <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${isChk ? 'bg-emerald-700 border-emerald-700 text-white' : 'border-slate-300 bg-white text-transparent'}">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                      </span>
+                      <span class="text-xs font-medium ${isChk ? 'line-through text-slate-400' : 'text-slate-700'}">${item.name}</span>
+                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg ${isChk ? 'bg-slate-100 text-slate-400' : 'bg-emerald-50 text-emerald-900'}">${item.qty}</span>
+                      ${cat.isCustom ? `<button onclick="deleteCustomItem('${item.id}')" aria-label="Eliminar" class="text-slate-400 hover:text-rose-600 p-1">✕</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. PESTAÑA 3: PROGRESO + GRÁFICO SVG + ALERTA VUELTA DE VACACIONES
+    // =========================================================================
+
+    function addProgressEntry(e) {
+      e.preventDefault();
+      const date = document.getElementById('prog-date').value;
+      const weight = parseFloat(document.getElementById('prog-weight').value);
+      const waist = parseFloat(document.getElementById('prog-waist').value);
+      const spark = parseInt(document.getElementById('prog-spark').value, 10);
+      const postVacation = document.getElementById('prog-post-vac').checked;
+      if (!date || isNaN(weight) || isNaN(waist)) return;
+
+      state.progressEntries.push({
+        id: 'p_' + Date.now(),
+        date,
+        weight,
+        waist,
+        spark,
+        postVacation
+      });
+      state.progressEntries.sort((a, b) => a.date.localeCompare(b.date));
+
+      document.getElementById('prog-weight').value = '';
+      document.getElementById('prog-waist').value = '';
+      document.getElementById('prog-post-vac').checked = false;
+      saveState();
+      renderProgressTab();
+      showToast('Registro guardado');
+    }
+
+    function deleteProgressEntry(id) {
+      state.progressEntries = state.progressEntries.filter(p => p.id !== id);
+      saveState();
+      renderProgressTab();
+    }
+
+    function renderSmartAlert(entries) {
+      const box = document.getElementById('smart-alert-box');
+      if (entries.length === 0) return;
+
+      const latest = entries[entries.length - 1];
+      if (latest.postVacation) {
+        box.className = 'rounded-2xl p-4 border bg-teal-50 border-teal-200 text-teal-950 text-xs leading-relaxed';
+        box.innerHTML = `<strong>🌴 Registro marcado como Vuelta de Vacaciones / Festivos:</strong> Tranquilo, espera <strong>4 días de rutina normal</strong> antes de sacar conclusiones o ajustar calorías. El sodio y el glucógeno alteran el peso temporalmente (±1,5 kg).`;
+        return;
+      }
+
+      if (entries.length < 2) {
+        box.className = 'rounded-2xl p-4 border bg-slate-50 border-slate-200 text-slate-700 text-xs leading-relaxed';
+        box.innerHTML = `<strong>🤖 Motor de ajuste:</strong> Registra al menos 2 mediciones (separadas ~14 días) para calcular tu ritmo real de subida y recomendar ajustes de ±150 kcal.`;
+        return;
+      }
+
+      const prev = entries[entries.length - 2];
+      const daysDiff = Math.max(7, (new Date(latest.date) - new Date(prev.date)) / (1000 * 60 * 60 * 24));
+      const weeklyRate = (latest.weight - prev.weight) / (daysDiff / 7);
+      const waistDelta = latest.waist - prev.waist;
+
+      if (waistDelta >= 1.5 || weeklyRate > 0.30) {
+        box.className = 'rounded-2xl p-4 border bg-amber-50 border-amber-200 text-amber-950 text-xs leading-relaxed';
+        box.innerHTML = `<strong>⚠️ Ritmo algo rápido (${weeklyRate.toFixed(2)} kg/sem · cintura +${waistDelta.toFixed(1)} cm):</strong> Frena <strong>-150 kcal/día</strong> en carbohidratos para mantener la subida limpia y proteger tu velocidad.`;
+      } else if (weeklyRate < 0.08) {
+        box.className = 'rounded-2xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-950 text-xs leading-relaxed';
+        box.innerHTML = `<strong>⬆️ Ritmo lento (${weeklyRate.toFixed(2)} kg/sem):</strong> Añade <strong>+150 kcal/día</strong> en carbohidratos suaves (ej: +1 plátano y 2 tortitas o +35 g arroz) para volver al ritmo de +0,15 kg/sem.`;
+      } else {
+        box.className = 'rounded-2xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-950 text-xs leading-relaxed';
+        box.innerHTML = `<strong>✅ Ritmo óptimo (${weeklyRate.toFixed(2)} kg/sem · cintura ${waistDelta >= 0 ? '+' : ''}${waistDelta.toFixed(1)} cm):</strong> Estás clavando la subida limpia. <strong>Mantén tus calorías actuales</strong>.`;
+      }
+    }
+
+    function renderWeightChart(entries) {
+      const container = document.getElementById('weight-chart-container');
+      const w = 520, h = 175, padL = 36, padR = 18, padT = 18, padB = 26;
+      const minY = 82, maxY = 91;
+
+      const xScale = idx => padL + (idx / Math.max(entries.length - 1, 1)) * (w - padL - padR);
+      const yScale = val => padT + ((maxY - Math.max(minY, Math.min(maxY, val))) / (maxY - minY)) * (h - padT - padB);
+
+      const gridLines = [83, 86.5, 90].map(v => `
+        <line x1="${padL}" y1="${yScale(v)}" x2="${w - padR}" y2="${yScale(v)}" stroke="#e2e8f0" stroke-width="1" />
+        <text x="${padL - 6}" y="${yScale(v) + 4}" text-anchor="end" font-size="10" fill="#64748b" font-weight="600">${v}</text>
+      `).join('');
+
+      const targetLine = `<line x1="${padL}" y1="${yScale(83)}" x2="${w - padR}" y2="${yScale(90)}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4" />`;
+
+      let realPath = '', dots = '';
+      if (entries.length > 0) {
+        const pts = entries.map((e, i) => `${xScale(i)},${yScale(e.weight)}`);
+        if (entries.length > 1) {
+          realPath = `<polyline fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />`;
+        }
+        dots = entries.map((e, i) => `
+          <circle cx="${xScale(i)}" cy="${yScale(e.weight)}" r="4.5" fill="${e.postVacation ? '#0d9488' : '#047857'}" stroke="#ffffff" stroke-width="2" />
+          <text x="${xScale(i)}" y="${yScale(e.weight) - 8}" text-anchor="middle" font-size="9" fill="#0f172a" font-weight="700">${e.weight.toFixed(1)}</text>
+          <text x="${xScale(i)}" y="${h - 8}" text-anchor="middle" font-size="9" fill="#64748b">${e.date.slice(5)}</text>
+        `).join('');
+      }
+
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">${gridLines}${targetLine}${realPath}${dots}</svg>`;
+    }
+
+    function renderProgressTab() {
+      const dateInput = document.getElementById('prog-date');
+      if (!dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
+
+      const entries = [...state.progressEntries].sort((a, b) => a.date.localeCompare(b.date));
+      const startW = 83.0, goalW = 90.0;
+      const latest = entries.length > 0 ? entries[entries.length - 1].weight : startW;
+      const delta = latest - startW;
+      const pct = Math.max(3, Math.min(100, ((latest - startW) / (goalW - startW)) * 100));
+
+      document.getElementById('current-weight-display').textContent = latest.toFixed(1).replace('.', ',');
+      document.getElementById('weight-delta-badge').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1).replace('.', ',')} kg`;
+      document.getElementById('weight-progress-bar').style.width = `${pct}%`;
+
+      renderSmartAlert(entries);
+      renderWeightChart(entries);
+
+      const historyEl = document.getElementById('progress-history');
+      if (entries.length === 0) {
+        historyEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Sin registros aún.</p>`;
+        return;
+      }
+
+      historyEl.innerHTML = [...entries].reverse().map(entry => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-slate-700">${entry.date}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-bold">${entry.weight.toFixed(1)} kg</span>
+            <span class="text-slate-600">Cintura: <strong>${entry.waist.toFixed(1)} cm</strong></span>
+            <span class="text-amber-600 font-semibold">⚡ ${entry.spark}/5</span>
+            ${entry.postVacation ? `<span class="px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-900 text-[10px] font-bold">🌴 Post-vacaciones</span>` : ''}
+          </div>
+          <button onclick="deleteProgressEntry('${entry.id}')" aria-label="Borrar" class="text-slate-400 hover:text-rose-600 px-1.5 py-0.5">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGlobalModeUI();
+      switchTab(state.activeTab || 'plan');
+    });
+  </script>
+</body>
+</html>
